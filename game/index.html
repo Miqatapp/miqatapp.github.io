@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0612">
+<meta name="google" content="notranslate">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>آخر القناديل</title>
+<meta name="description" content="لعبة مغامرات عربية ثنائية الأبعاد للجوال: فتى من واحة الرّيم يلاحق سارق آخر جمرة مشتعلة في أرض نُوران.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="screen"></canvas>
+
+<div id="hud" hidden>
+  <div id="hearts"></div>
+  <div id="coins"><i></i><span>0</span></div>
+  <div id="objective"></div>
+  <button id="btn-menu" aria-label="القائمة"><i></i><i></i><i></i></button>
+</div>
+<div id="bossbar" hidden><span>غول العتمة</span><div><div id="bossbar-fill"></div></div></div>
+<div id="banner"></div>
+<div id="toast"></div>
+
+<div id="controls" hidden>
+  <div id="stick-zone"><div id="stick"><div id="knob"></div></div></div>
+  <button id="btn-attack" aria-label="هجوم"></button>
+  <button id="btn-act" aria-label="تفاعل"></button>
+  <button id="btn-potion" aria-label="علاج"><span>0</span></button>
+</div>
+
+<div id="dialog" hidden>
+  <div class="dlg-box">
+    <canvas id="dlg-portrait" width="72" height="78"></canvas>
+    <div class="dlg-body">
+      <div id="dlg-name"></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-choices"></div>
+    </div>
+    <div id="dlg-next" hidden></div>
+  </div>
+</div>
+
+<div id="menu" hidden>
+  <div class="menu-panel">
+    <div class="menu-tabs">
+      <button data-tab="bag">الحقيبة</button>
+      <button data-tab="quests">المهام</button>
+      <button data-tab="opts">الإعدادات</button>
+      <button id="menu-close" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="pane" data-pane="bag"><div id="bag"></div><div id="bag-info"></div></div>
+    <div class="pane" data-pane="quests" hidden><div id="quests"></div></div>
+    <div class="pane" data-pane="opts" hidden>
+      <label class="opt"><input type="checkbox" id="opt-music"> الموسيقى</label>
+      <label class="opt"><input type="checkbox" id="opt-sfx"> المؤثرات الصوتية</label>
+      <button class="wide" id="opt-full">ملء الشاشة</button>
+      <button class="wide" id="opt-title">حفظ والعودة للشاشة الرئيسية</button>
+      <p class="hint">اللعبة تحفظ تلقائياً كلما انتقلت بين المناطق.</p>
+      <p class="hint keys">الكيبورد: الأسهم للحركة · المسافة للسيف · E للتحدّث · Q للعلاج · Esc للقائمة</p>
+    </div>
+  </div>
+</div>
+
+<div id="title" hidden>
+  <div class="title-inner">
+    <div class="logo-mark"></div>
+    <h1>آخر القناديل</h1>
+    <p class="sub">الفصل الأول: جمرة الواحة</p>
+    <div class="title-btns">
+      <button id="btn-continue" hidden>متابعة الرحلة</button>
+      <button id="btn-new">رحلة جديدة</button>
+    </div>
+  </div>
+  <p class="title-foot">يُفضَّل اللعب والجوال بالعرض، ومع سمّاعات</p>
+  <p class="rotate">أدِر الجوال بالعرض لتجربة أفضل</p>
+</div>
+
+<div id="story" hidden>
+  <p class="story-text"></p>
+  <button class="story-skip">تخطّي</button>
+  <p class="story-tap">المس الشاشة للمتابعة</p>
+</div>
+
+<div id="gameover" hidden>
+  <h2>انطفأ نورك...</h2>
+  <p>لكن الجمرة ما زالت تنتظر.</p>
+  <button data-v="retry">انهض من جديد</button>
+</div>
+
+<div id="ending" hidden>
+  <p class="end-kicker">نهاية الفصل الأول</p>
+  <h2>جمرة الواحة</h2>
+  <div class="end-stats"></div>
+  <p class="end-next">يتبع... <b>الفصل الثاني: قنديل البحر</b></p>
+  <div class="end-btns">
+    <button data-v="explore">أكمل الاستكشاف</button>
+    <button data-v="title" class="quiet">الشاشة الرئيسية</button>
+  </div>
+</div>
+
+<div id="fade"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
