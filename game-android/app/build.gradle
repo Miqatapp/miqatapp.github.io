@@ -1,0 +1,43 @@
+plugins {
+  id 'com.android.application'
+}
+
+def wwwDir = "$buildDir/generated/www"
+
+android {
+  namespace 'io.github.miqatapp.qanadeel'
+  compileSdk 34
+  defaultConfig {
+    applicationId 'io.github.miqatapp.qanadeel'
+    minSdk 24
+    targetSdk 34
+    versionCode 1
+    versionName '1.0'
+  }
+  signingConfigs {
+    release {
+      storeFile rootProject.file('qanadeel.keystore')
+      storePassword 'qanadeel'
+      keyAlias 'qanadeel'
+      keyPassword 'qanadeel'
+    }
+  }
+  buildTypes {
+    release { signingConfig signingConfigs.release; minifyEnabled false }
+  }
+  sourceSets { main { assets.srcDirs += [wwwDir] } }
+  lint { checkReleaseBuilds false; abortOnError false }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+// اللعبة كلها (../../game والخطوط) داخل التطبيق، فتشتغل بدون إنترنت.
+tasks.register('copyGame', Copy) {
+  from(rootProject.file('../game')) { exclude 'manifest.webmanifest'; into 'game' }
+  from(rootProject.file('../fonts')) { include 'Tajawal-*.ttf', 'ReemKufi.ttf'; into 'fonts' }
+  into("$wwwDir/www")
+}
+tasks.named('preBuild') { dependsOn 'copyGame' }
+
+dependencies {
+  implementation 'androidx.webkit:webkit:1.11.0'
+}

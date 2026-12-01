@@ -325,6 +325,8 @@ class Game {
     this.mode = 'title';
     this.ui.el.title.hidden = false;
     document.getElementById('btn-continue').hidden = !this.loadSave();
+    const ua = navigator.userAgent;
+    document.getElementById('apk-link').hidden = !/Android/i.test(ua) || /; wv\)/.test(ua);
   }
   fullscreen() {
     const d = document.documentElement;
@@ -427,4 +429,6 @@ class Game {
 
 const game = new Game();
 window.__game = game;
+// يستدعيها تطبيق الأندرويد لما يطلع اللاعب منه أو يرجع
+window.__pauseAudio = p => { if (sound.ctx) (p ? sound.ctx.suspend() : sound.ctx.resume()); };
 game.boot();

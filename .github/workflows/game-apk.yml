@@ -1,0 +1,39 @@
+name: Build game APK (آخر القناديل)
+
+on:
+  push:
+    paths: ['game/**', 'fonts/**', 'game-android/**', '.github/workflows/game-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Build signed APK
+        working-directory: game-android
+        run: gradle --no-daemon assembleRelease
+      - name: Rename
+        run: cp game-android/app/build/outputs/apk/release/app-release.apk Qanadeel.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: Qanadeel-apk, path: Qanadeel.apk }
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: qanadeel
+          name: آخر القناديل (أندرويد)
+          target_commitish: ${{ github.sha }}
+          make_latest: false
+          files: Qanadeel.apk
+          body: |
+            آخر القناديل — لعبة مغامرات عربية ثنائية الأبعاد. الفصل الأول: جمرة الواحة.
+            حمّل Qanadeel.apk وثبّته على أندرويد 7 أو أحدث (فعّل التثبيت من مصادر غير معروفة).
+            تشتغل بدون إنترنت. النسخة الويب: https://miqatapp.github.io/game/
