@@ -290,6 +290,7 @@ class Game {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.state)); } catch (_) { /* التخزين غير متاح */ }
   }
   loadSave() {
+    if (this.hotState) return this.hotState;
     try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return s && s.flags && s.flags.intro_done ? s : null; } catch (_) { return null; }
   }
   loadSettings() {
@@ -303,8 +304,14 @@ class Game {
   // ------------------------------------------------ الشاشات
   setupScreens() {
     const $ = id => document.getElementById(id);
-    $('btn-new').addEventListener('click', () => {
-      if (this.loadSave() && !confirm('بدء رحلة جديدة سيمسح الحفظ الحالي. متأكد؟')) return;
+    const bn = $('btn-new');
+    bn.addEventListener('click', () => {
+      // تأكيد داخل الصفحة (نوافذ confirm ممنوعة في بعض البيئات)
+      if (this.loadSave() && !bn.dataset.sure) {
+        bn.dataset.sure = '1'; bn.textContent = 'اضغط مرة أخرى: سيُمسح الحفظ الحالي';
+        setTimeout(() => { delete bn.dataset.sure; bn.textContent = 'رحلة جديدة'; }, 4000);
+        return;
+      }
       this.newGame();
     });
     $('btn-continue').addEventListener('click', () => this.continueGame());
@@ -326,7 +333,8 @@ class Game {
     this.ui.el.title.hidden = false;
     document.getElementById('btn-continue').hidden = !this.loadSave();
     const ua = navigator.userAgent;
-    document.getElementById('apk-link').hidden = !/Android/i.test(ua) || /; wv\)/.test(ua);
+    const apk = document.getElementById('apk-link');
+    if (apk) apk.hidden = !/Android/i.test(ua) || /; wv\)/.test(ua);
   }
   fullscreen() {
     const d = document.documentElement;
@@ -338,6 +346,7 @@ class Game {
   async newGame() {
     sound.init();
     if (/Android|iPhone|iPad/i.test(navigator.userAgent)) this.fullscreen();
+    this.hotState = null;
     try { localStorage.removeItem(SAVE_KEY); } catch (_) { /* ignore */ }
     this.ui.el.title.hidden = true;
     this.mode = 'story';
@@ -429,6 +438,13 @@ class Game {
 
 const game = new Game();
 window.__game = game;
+// لو انعادت الصفحة وهي مفتوحة، ترجع الرحلة من حيث وقفت
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => (game.state.flags.intro_done ? { state: game.state } : {}));
+const start = data => {
+  if (data && data.state && data.state.flags && data.state.flags.intro_done) game.hotState = data.state;
+  game.boot();
+};
 // يستدعيها تطبيق الأندرويد لما يطلع اللاعب منه أو يرجع
 window.__pauseAudio = p => { if (sound.ctx) (p ? sound.ctx.suspend() : sound.ctx.resume()); };
-game.boot();
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
