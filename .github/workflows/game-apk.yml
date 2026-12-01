@@ -22,6 +22,13 @@ jobs:
         run: gradle --no-daemon assembleRelease
       - name: Rename
         run: cp game-android/app/build/outputs/apk/release/app-release.apk Qanadeel.apk
+      - name: Check the game is inside the APK
+        run: |
+          unzip -l Qanadeel.apk > list.txt
+          for f in assets/www/game/index.html assets/www/game/style.css assets/www/game/js/main.js assets/www/game/js/story.js assets/www/game/js/maps.js assets/www/fonts/Tajawal-Bold.ttf assets/www/fonts/ReemKufi.ttf; do
+            grep -q " $f$" list.txt || { echo "missing $f"; exit 1; }
+          done
+          ls -la Qanadeel.apk
       - uses: actions/upload-artifact@v4
         with: { name: Qanadeel-apk, path: Qanadeel.apk }
       - name: Publish release
